@@ -18,11 +18,32 @@ scripted, and the pacing is edited.
 ## Install
 
 You need Claude Code, Node 20+, git, [lets](https://github.com/offensiveadhd/lets#readme) and your project's own test tools.
-Once this unique is listed in the store: `/lets store test`. Until then, point lets at a checkout:
+
+**This unique runs your project's test commands on your machine**, through a small Node agent (`agent/`). Each command is shown in
+the window and must be allowed once. It runs in a copy of the project, which is not a sandbox: see
+[what it does and does not protect](#what-it-does-and-does-not-protect). The store's permission list covers the window only.
+
+Once this unique is listed in the store, inside Claude Code:
+
+```
+/lets store test
+```
+
+Until then, clone it into a folder of its own and start Claude Code with lets pointed at that folder. In PowerShell:
+
+```powershell
+git clone https://github.com/alon-hoffman/lets-unique-test.git "$HOME/lets-dev/test"
+$env:LETS_UNIQUES_DIRS = "$HOME/lets-dev"; claude
+```
+
+In bash or zsh:
 
 ```bash
-LETS_UNIQUES_DIRS=/folder/that/contains/this/repo claude
+git clone https://github.com/alon-hoffman/lets-unique-test.git ~/lets-dev/test
+LETS_UNIQUES_DIRS=~/lets-dev claude
 ```
+
+Then, in the project you want to check, say `/lets test <what you want to check>`.
 
 ## Three states, never mixed
 
