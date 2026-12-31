@@ -374,7 +374,8 @@ lets.on('test.notice', (d) => {
   shell.toast(d.message, d.level, 6000);
   setTimeout(() => { n.hidden = true; }, 12_000);
 });
-lets.on('session.listening', (d) => { if (d?.on) $('away').hidden = true; if (waiting.length) render(); });
+// the client runs this before the shell's `session.*` handler, so redraw after it has updated shell.listening
+lets.on('session.listening', (d) => { if (d?.on) $('away').hidden = true; if (waiting.length) queueMicrotask(render); });
 
 $('runAll').addEventListener('click', () => startRun({}, state.tests.map((t) => `t:${t.id}`)));
 $('scenarioForm').addEventListener('submit', (ev) => {

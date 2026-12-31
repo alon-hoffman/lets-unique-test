@@ -10,6 +10,11 @@ test for, ask why, and authorize a fix. Pass or fail only ever comes from your o
 /lets test the new tests in this pull request
 ```
 
+![The trailer: all tests are green, then the untested "saving fails" scenario shows a customer charged with no record; a fix is authorized and verified](assets/demo.gif)
+
+[Watch the trailer with sound (1 min)](assets/demo.mp4). It records the real window with real test runs on the demo shop; Claude's side is
+scripted, and the pacing is edited.
+
 ## Install
 
 You need Claude Code, Node 20+, git, [lets](https://github.com/offensiveadhd/lets#readme) and your project's own test tools.
@@ -71,6 +76,7 @@ npm test                        # unit, session safeguards, and the 15 acceptanc
 npm run validate                # manifest and guide checks
 node demo/run-demo.mjs          # the acceptance walk, printed
 node demo/run-demo.mjs --serve  # open the demo shop in a browser
+PROMO_FINAL=1 node promo/trailer.mjs && node promo/cut.mjs   # re-record the trailer (needs ../lets, ffmpeg, Edge or Chrome)
 ```
 
 MIT licensed.
