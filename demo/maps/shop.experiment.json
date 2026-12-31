@@ -1,0 +1,13 @@
+{
+  "id": "save-fails", "testId": "record", "runner": "node", "title": "Charge succeeds, saving fails",
+  "scenario": "What happens if the payment provider succeeds but saving the transaction fails?",
+  "file": "tests/checkout.save-fails.test.js", "name": "handles a failed save after a successful charge",
+  "content": "import assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport { test } from 'node:test';\nimport { checkout } from '../src/checkout.js';\n\nconst P = JSON.parse(__LETS_PARAMS__);\n\ntest('handles a failed save after a successful charge', async () => {\n  const refunds = [];\n  const provider = { charge: async () => ({ id: 'ch_1' }), refund: async (id) => refunds.push(id) };\n  const transactions = { save: async () => { if (P.save === 'throws') throw new Error('db down'); } };\n  let error = null;\n  let result = null;\n  try { result = await checkout({ provider, transactions }, { id: 'o1', amount: P.amount }); } catch (e) { error = e.message; }\n  const out = process.env.LETS_TEST_USED_FILE;\n  if (out) fs.writeFileSync(out, JSON.stringify({ used: P, observed: { result, error, refunds } }));\n  assert.equal(refunds.length, P.expectedRefunds);\n});\n",
+  "params": [
+    { "id": "amount", "label": "Order amount", "group": "input", "type": "number", "value": 40, "min": 0 },
+    { "id": "save", "label": "Saving the transaction", "group": "failure", "type": "select", "options": ["works", "throws"], "value": "throws" },
+    { "id": "expectedRefunds", "label": "Expected refunds", "group": "expected", "type": "number", "value": 1, "min": 0 }
+  ],
+  "expectations": [{ "text": "The customer is refunded", "source": "human" }, { "text": "The error reaches the caller", "source": "ai" }],
+  "dependencies": [{ "name": "payment provider", "mode": "fake", "how": "records refunds" }, { "name": "transaction store", "mode": "mock", "how": "set by the control above" }]
+}

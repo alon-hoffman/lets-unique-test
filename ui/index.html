@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Let's Test</title>
+  <link rel="stylesheet" href="/sdk/lets-shell.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-unique="test">
+  <main class="lt">
+    <header class="lt-head">
+      <div class="lt-title">
+        <h1 id="title">Let's Test</h1>
+        <p id="scope" class="dim">Ask Claude what to test.</p>
+      </div>
+      <div class="lt-actions">
+        <span id="agent" class="lt-agent" data-state="off">agent offline</span>
+        <button type="button" class="lets-btn lets-btn-sm lets-btn-primary" id="runAll" disabled>Run all</button>
+      </div>
+    </header>
+    <p id="counts" class="lt-counts" aria-live="polite"></p>
+    <p id="notice" class="lt-banner" role="status" hidden></p>
+    <div id="progress" role="status"></div>
+    <div id="banners"></div>
+    <nav id="tabs" class="lt-tabs" aria-label="Views"></nav>
+    <div class="lt-body">
+      <section id="list" class="lt-list" aria-label="Items"></section>
+      <section id="detail" class="lt-detail" aria-label="Detail"></section>
+    </div>
+    <footer class="lt-foot">
+      <form id="scenarioForm" autocomplete="off">
+        <input id="scenario" type="text" maxlength="1000" placeholder="Try a scenario: what happens if…" aria-label="Scenario to investigate" />
+        <input id="expected" type="text" maxlength="400" placeholder="What should happen? (optional, yours)" aria-label="Your expected behaviour" />
+        <button type="submit" class="lets-btn lets-btn-sm">Investigate</button>
+      </form>
+      <form id="askForm" autocomplete="off">
+        <input id="ask" type="text" maxlength="1000" placeholder="Ask about the selection…" aria-label="Question for Claude" />
+        <button type="submit" class="lets-btn lets-btn-sm">Ask</button>
+        <button type="button" class="lets-btn lets-btn-sm" id="widen">Add to scope</button>
+      </form>
+      <p class="lt-banner warn" id="away" role="status" hidden></p>
+      <p class="dim fine">Runs happen in an isolated copy of your working tree. Files are isolated; network and databases are not. Your repository changes only when you press Save, or authorize a fix.</p>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

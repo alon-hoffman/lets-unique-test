@@ -1,0 +1,10 @@
+{
+  "scope": "login and lockout", "title": "Authentication", "request": "Let's Test the authentication service",
+  "runners": [{ "id": "py", "name": "unittest", "command": ["python", "-m", "unittest"], "all": ["discover", "-v", "-s", "tests", "-t", "."], "one": ["-v", "-k", "{name}", "{module}"], "report": { "format": "unittest" }, "timeoutMs": 30000 }],
+  "features": [{ "id": "login", "title": "Signing in" }],
+  "tests": [
+    { "id": "ok", "runner": "py", "feature": "login", "name": "test_accepts_the_right_password", "suite": "LoginTests", "file": "tests/test_auth.py", "line": 8, "endLine": 11, "description": "The right password signs in", "behavior": "login returns True.", "dependencies": [{ "name": "user store", "mode": "mock", "how": "unittest.mock.Mock" }] },
+    { "id": "locked", "runner": "py", "feature": "login", "name": "test_locks_a_flagged_account", "suite": "LoginTests", "file": "tests/test_auth.py", "line": 13, "endLine": 17, "description": "An account with many failures is locked", "behavior": "login raises Locked.", "inputs": [{ "label": "failures", "value": "10" }], "expected": ["raises Locked"], "dependencies": [{ "name": "user store", "mode": "mock", "how": "unittest.mock.Mock" }] }
+  ],
+  "findings": [{ "id": "boundary", "kind": "missing edge case", "title": "The lockout boundary is not tested", "detail": "Only 10 failures is tried; MAX_FAILURES is 3.", "tests": ["locked"], "refs": ["auth.py:25"], "scenario": "Exactly three earlier failures" }]
+}

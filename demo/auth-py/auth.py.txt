@@ -1,0 +1,28 @@
+"""A tiny login service: lock an account after too many wrong passwords."""
+
+
+class Locked(Exception):
+    pass
+
+
+class Unavailable(Exception):
+    pass
+
+
+MAX_FAILURES = 3
+
+
+def login(users, name, password):
+    try:
+        user = users.find(name)
+    except TimeoutError as err:
+        raise Unavailable("user store timed out") from err
+    if user is None:
+        return False
+    if user["failures"] > MAX_FAILURES:
+        raise Locked(name)
+    if user["password"] != password:
+        user["failures"] += 1
+        return False
+    user["failures"] = 0
+    return True

@@ -1,0 +1,14 @@
+{
+  "id": "boundary", "testId": "locked", "runner": "py", "title": "Lockout boundary and a slow user store",
+  "scenario": "Is the account locked at exactly the limit?",
+  "file": "tests/test_auth_boundary.py", "name": "test_lockout_boundary", "suite": "BoundaryTests",
+  "content": "import json\nimport os\nimport unittest\nfrom unittest.mock import Mock\n\nfrom auth import login\n\nP = json.loads(__LETS_PARAMS__)\n\n\nclass BoundaryTests(unittest.TestCase):\n    def test_lockout_boundary(self):\n        users = Mock()\n        if P[\"store\"] == \"times out\":\n            users.find.side_effect = TimeoutError()\n        elif P[\"store\"] == \"no record\":\n            users.find.return_value = None\n        else:\n            users.find.return_value = {\"password\": \"s3cret\", \"failures\": P[\"failures\"]}\n        try:\n            outcome = \"accepted\" if login(users, \"ada\", P[\"password\"]) else \"rejected\"\n        except Exception as err:\n            outcome = type(err).__name__\n        path = os.environ.get(\"LETS_TEST_USED_FILE\")\n        if path:\n            with open(path, \"w\") as out:\n                json.dump({\"used\": P, \"observed\": {\"outcome\": outcome}}, out)\n        self.assertEqual(outcome, P[\"expectedOutcome\"])\n",
+  "params": [
+    { "id": "failures", "label": "Earlier failures", "group": "precondition", "type": "number", "value": 3, "min": 0 },
+    { "id": "password", "label": "Password typed", "group": "input", "type": "text", "value": "s3cret" },
+    { "id": "store", "label": "User store", "group": "mock", "type": "select", "options": ["returns record", "no record", "times out"], "value": "returns record" },
+    { "id": "expectedOutcome", "label": "Expected outcome", "group": "expected", "type": "select", "options": ["accepted", "rejected", "Locked", "Unavailable"], "value": "Locked" }
+  ],
+  "expectations": [{ "text": "Three failures already lock the account", "source": "ai" }],
+  "dependencies": [{ "name": "user store", "mode": "mock", "how": "set by the control above" }]
+}

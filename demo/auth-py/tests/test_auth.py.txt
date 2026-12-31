@@ -1,0 +1,17 @@
+import unittest
+from unittest.mock import Mock
+
+from auth import Locked, login
+
+
+class LoginTests(unittest.TestCase):
+    def test_accepts_the_right_password(self):
+        users = Mock()
+        users.find.return_value = {"password": "s3cret", "failures": 0}
+        self.assertTrue(login(users, "ada", "s3cret"))
+
+    def test_locks_a_flagged_account(self):
+        users = Mock()
+        users.find.return_value = {"password": "s3cret", "failures": 10}
+        with self.assertRaises(Locked):
+            login(users, "ada", "s3cret")

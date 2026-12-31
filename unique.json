@@ -1,0 +1,57 @@
+{
+  "lip": 1,
+  "name": "test",
+  "version": "0.1.0",
+  "title": "Let's Test — verify software by experimenting",
+  "description": "See what your tests verify, run them natively, change inputs and mocks in isolated experiments, probe new scenarios, ask why, and authorize fixes. Pass or fail always comes from real runs.",
+  "entry": "ui/index.html",
+  "guide": "GUIDE.md",
+  "icon": "icon.svg",
+  "engine": ">=0.4.0",
+  "domains": ["test"],
+  "capabilities": ["entity", "chat", "components"],
+  "events": {
+    "test.ask": { "summary": "A question about the selection: {text, target}. Claude answers from context (see GUIDE)." },
+    "test.scope": { "summary": "Widen what is tested: {text}. Claude sends a wider test map." },
+    "test.scenario": { "summary": "Investigate a scenario: {text, expected, target}. Claude prepares an experiment." },
+    "test.experiment": { "summary": "Prepare an experimental variation of {target}. Claude." },
+    "test.analyze": { "summary": "Find weak or missing tests: {text, target}. Claude sends findings." },
+    "test.fix": { "summary": "The human authorized fixing the failing {target}. Claude follows the fix flow." },
+    "test.hello": { "summary": "The window connected. Agent only.", "quiet": true },
+    "test.select": { "summary": "Selection changed: {target}. Agent only.", "quiet": true },
+    "test.run": { "summary": "Run {ids} or {experiment}. Agent only, no model.", "quiet": true },
+    "test.cancel": { "summary": "Cancel the run. Agent only.", "quiet": true },
+    "test.allow": { "summary": "The human allowed a runner command: {runner}. Agent only.", "quiet": true },
+    "test.show": { "summary": "Show source, diff or output. Agent only.", "quiet": true },
+    "test.param": { "summary": "A value changed: {experiment, id, value}. Agent only.", "quiet": true },
+    "test.reset": { "summary": "Reset an experiment's values. Agent only.", "quiet": true },
+    "test.discard": { "summary": "Discard an experiment. Agent only.", "quiet": true },
+    "test.save": { "summary": "The human saved an experiment as a test. Agent only.", "quiet": true },
+    "test.expect": { "summary": "The human typed an expectation: {experiment, text}. Agent only.", "quiet": true },
+    "test.fix_undo": { "summary": "Undo the last fix. Agent only.", "quiet": true },
+    "test.fix_dismiss": { "summary": "Close the fix panel. Agent only.", "quiet": true },
+    "test.change_decision": { "summary": "The human allowed or denied a test change: {id, allow}. Agent only.", "quiet": true }
+  },
+  "commands": {
+    "test.state": { "summary": "The whole session as the window shows it. Sent by the agent." },
+    "test.detail": { "summary": "Source, diff or output on demand. Sent by the agent." },
+    "test.notice": { "summary": "A short message {level, message}. Sent by the agent." }
+  },
+  "permissions": { "fs.write": [], "net": [], "exec": [] },
+  "agent": {
+    "$comment": "Not part of the LIP manifest (the host ignores unknown keys). One companion process, plain Node 20+, no dependencies, loopback only. It runs the project's own test commands, after the human allows each in the window.",
+    "entry": "agent/bin/lets-test.mjs",
+    "node": ">=20",
+    "reads": ["test.* events on its own LIP cursor", "the project's files"],
+    "writes": [
+      "~/.lets/test/ (session state and isolated copies of the project)",
+      "one new test file in the project, only when the human presses Save",
+      "files of an authorized fix, only when the human presses Undo this fix"
+    ],
+    "executes": ["the test commands shown in the window, in an isolated copy"]
+  },
+  "author": { "name": "alon-hoffman", "url": "https://github.com/alon-hoffman" },
+  "license": "MIT",
+  "repository": "https://github.com/alon-hoffman/lets-unique-test",
+  "tags": ["testing", "verification", "experiments", "developer-tools", "natural-language"]
+}
